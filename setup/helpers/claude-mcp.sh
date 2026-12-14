@@ -40,7 +40,7 @@ printf "\n${red}[mcp] =>${no_color} Register Claude Code MCP servers\n\n"
   claude mcp add kubernetes -s user -- npx -y kubernetes-mcp-server@0.0.67
 
   claude mcp remove playwright -s user >/dev/null 2>&1 || true
-  claude mcp add playwright -s user -- npx -y @playwright/mcp@0.0.83
+  claude mcp add playwright -s user -- npx -y @playwright/mcp@0.0.87
 
   if [ -n "${ARGOCD_BASE_URL:-}" ]; then
     claude mcp remove argocd -s user >/dev/null 2>&1 || true

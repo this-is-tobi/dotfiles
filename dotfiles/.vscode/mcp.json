@@ -39,7 +39,7 @@
     "microsoft/playwright-mcp": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@0.0.83"]
+      "args": ["-y", "@playwright/mcp@0.0.87"]
     }
   },
   "inputs": [
