@@ -21,7 +21,7 @@
     "kubernetes": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "kubernetes-mcp-server@0.0.67"]
+      "args": ["-y", "kubernetes-mcp-server@0.2.0"]
     },
     // Argo CD MCP — lets Copilot list/sync/inspect ArgoCD apps
     // VS Code asks for the server URL and an API token (Settings > Accounts >
