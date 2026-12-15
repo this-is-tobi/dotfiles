@@ -5,7 +5,7 @@
   "version": "1.0.0",
   "description": "Fallback ESLint flat config used by Neovim, VS Code and the CLI when a project has no local ESLint config",
   "dependencies": {
-    "@antfu/eslint-config": "^9.1.0",
+    "@antfu/eslint-config": "^10.0.0",
     "eslint": "^10.7.0"
   }
 }
