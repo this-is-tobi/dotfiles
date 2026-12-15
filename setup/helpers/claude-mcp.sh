@@ -37,7 +37,7 @@ printf "\n${red}[mcp] =>${no_color} Register Claude Code MCP servers\n\n"
   claude mcp add --transport http context7 https://mcp.context7.com/mcp -H 'CONTEXT7_API_KEY: ${CONTEXT7_API_KEY}' -s user
 
   claude mcp remove kubernetes -s user >/dev/null 2>&1 || true
-  claude mcp add kubernetes -s user -- npx -y kubernetes-mcp-server@0.0.67
+  claude mcp add kubernetes -s user -- npx -y kubernetes-mcp-server@0.2.0
 
   claude mcp remove playwright -s user >/dev/null 2>&1 || true
   claude mcp add playwright -s user -- npx -y @playwright/mcp@0.0.87
