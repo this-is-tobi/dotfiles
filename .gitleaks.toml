@@ -1,0 +1,13 @@
+# Gitleaks reads this file by itself. Allowlist a value rather than a file, so that a
+# real credential next to it is still reported.
+
+[extend]
+useDefault = true
+
+# In `curl .../clone-subdir.sh | bash -s -- -u "https://github.com/..."`, the -u is
+# not curl's: what is reported as a login is the URL of a public repository.
+[[allowlists]]
+description = "Public repository URL passed to clone-subdir.sh, not curl credentials"
+targetRules = ["curl-auth-user"]
+regexTarget = "secret"
+regexes = ['''^"?https://github\.com/''']

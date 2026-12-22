@@ -1,0 +1,5 @@
+# Runner labels newer than the actionlint pinned in ci/mise.toml, which reports them
+# as unknown. Remove one once that version knows it.
+self-hosted-runner:
+  labels:
+  - "ubuntu-26.04"
