@@ -1,7 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
   ],
   "semanticCommits": "enabled",
   "minimumReleaseAge": "3 days",
@@ -19,6 +20,94 @@
         "\"-y\",\\s*\"(?<depName>(?:@[a-z0-9][\\w.-]*/)?[a-z0-9][\\w.-]*)@(?<currentValue>\\d[^\"]*)\""
       ],
       "datasourceTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "description": "Commits the setup scripts pin, each one below a '# renovate: datasource=git-refs' comment that names the repository and the branch to follow.",
+      "managerFilePatterns": [
+        "/^setup/.+\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=git-refs depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\s+export \\w+=\"\\$\\{\\w+:-(?<currentDigest>[0-9a-f]{40})\\}\""
+      ],
+      "packageNameTemplate": "https://github.com/{{{depName}}}",
+      "datasourceTemplate": "git-refs"
+    },
+    {
+      "customType": "regex",
+      "description": "Versions the setup scripts pin, each one below a '# renovate:' comment that names its datasource. A download that is checked against a sha256 has no such comment, unless its release lists the checksum (next manager): its version and its checksum are changed together, by hand.",
+      "managerFilePatterns": [
+        "/^setup/.+\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+) depName=(?<depName>\\S+)\\s+\\w+_VERSION=\"(?<currentValue>[^\"]+)\""
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "Files of a GitHub release that also publishes their sha256: the release and the checksum move together.",
+      "managerFilePatterns": [
+        "/^setup/.+\\.sh$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=github-release-attachments depName=(?<depName>\\S+)\\s+\\w+_RELEASE=\"(?<currentValue>[^\"]+)\"\\s+\\w+_SHA256=\"(?<currentDigest>[0-9a-f]{64})\""
+      ],
+      "datasourceTemplate": "github-release-attachments"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "The scripts the setup runs from other repositories move together, once a month. this-is-tobi/tools pins this repository and is pinned by it, so each merge on one side is an update for the other: the schedule is what keeps the two from opening pull requests in turns. A git ref has no release date, the age check above would hold it forever.",
+      "matchDatasources": [
+        "git-refs"
+      ],
+      "groupName": "scripts run by the setup",
+      "schedule": [
+        "* 0-6 1 * *"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "Ollama releases about once a week, and a pin only matters to a new machine: one pull request a month.",
+      "matchDepNames": [
+        "ollama/ollama"
+      ],
+      "schedule": [
+        "* 0-6 1 * *"
+      ]
+    },
+    {
+      "description": "The tools and the image the checks run with, in one pull request a month.",
+      "matchFileNames": [
+        "ci/**"
+      ],
+      "groupName": "checks",
+      "semanticCommitType": "ci",
+      "schedule": [
+        "* 0-6 1 * *"
+      ]
+    },
+    {
+      "description": "A digest update (same tag, new content) has no release date in the check of the branch, which would then stay pending forever. The age is still checked when the update is looked up.",
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "description": "Runner labels have no release date.",
+      "matchDatasources": [
+        "github-runners"
+      ],
+      "minimumReleaseAge": null
+    },
+    {
+      "description": "No wait for the shared workflows of the same owner: their pin carries a '# v0' comment, and the workflow scan fails as soon as v0 is another commit.",
+      "matchDepNames": [
+        "this-is-tobi/github-workflows"
+      ],
+      "minimumReleaseAge": null
     }
   ]
 }
