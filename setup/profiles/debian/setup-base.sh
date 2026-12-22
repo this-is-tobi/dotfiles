@@ -27,27 +27,20 @@ SCRIPT_PATH="$( cd -- "$(dirname "$0")/../.." >/dev/null 2>&1 ; pwd -P )"
 BAT_EXTRAS_VERSION="2024.08.24"
 BAT_EXTRAS_SHA256="d79c085b9d0af7f56c3f69d766a83fe26405faac999c4ed7cdfc27417d2c736f"
 
-# Docker publishes one apt repository per distribution
-add_docker_apt_repository() {
-  local distro="$1" codename="$2"
-  sudo mkdir -m 0755 -p /etc/apt/keyrings
-  curl -fsSL "https://download.docker.com/linux/${distro}/gpg" | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg || return 1
-  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/${distro} ${codename} stable" \
-    | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-  sudo chmod a+r /etc/apt/keyrings/docker.gpg
-}
+# The fingerprint of the key that signs Docker's apt repositories, as published in
+# https://docs.docker.com/engine/install/debian/ (Ubuntu's has the same key)
+DOCKER_SIGNER_FINGERPRINT="9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
 
-# Add Docker's apt repository and install Docker from it. Each step is checked:
-# set -e does not apply to a function called from an `if`.
+# install_docker <distribution> <codename>: from Docker's apt repository, there is
+# one per distribution
 install_docker() {
-  add_docker_apt_repository "$1" "$2" || return 1
-  apt_sources_changed
-  apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  local url="https://download.docker.com/linux/$1"
+  apt_add_repository docker "$url/gpg" "$DOCKER_SIGNER_FINGERPRINT" "$url" "$2" stable \
+    && apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 }
 
 install_fonts() {
-  install_nerd_fonts
-  fc-cache -fv
+  install_nerd_fonts && fc-cache -f
 }
 
 # Each step is checked: set -e does not apply to a function called from an `if`
@@ -124,8 +117,7 @@ install_lite_setup() {
     # reached (a proxy that refuses apt, answering 407 for instance) only warns
     # and leaves the rest of the setup running.
     if ! run install_docker "$docker_distro" "$docker_codename"; then
-      sudo rm -f /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.gpg
-      apt_sources_changed
+      apt_remove_repository docker
       printf "Warning: docker could not be installed from download.docker.com, skipping it\n" >&2
     fi
   fi
@@ -192,7 +184,9 @@ install_additional_setup() {
   # Install neovim fonts
   if [ ! -d "$HOME/.fonts" ]; then
     printf "\n\n${red}[base] =>${no_color} Install neovim fonts\n\n"
-    run install_fonts
+    if ! run install_fonts; then
+      printf "Warning: the nerd fonts could not be installed, skipping them\n" >&2
+    fi
   fi
 }
 

@@ -35,6 +35,8 @@ KUBECTX_REF="v0.11.0"
 # ollama turns cobra's completion command off (ollama/ollama#4690), so this
 # community script is used, at the revision that was reviewed
 OLLAMA_GIST_REVISION="5a6a44efc6a07b6f937dbc596d9d7385b297dda8"
+# renovate: datasource=github-tags depName=zsh-users/zsh-completions
+ZSH_COMPLETIONS_VERSION="0.36.0"
 
 mkdir -p "$COMPLETION_DIR"
 
@@ -136,6 +138,14 @@ from_url kubens _kubens \
 from_url ollama _ollama \
   "https://gist.githubusercontent.com/obeone/9313811fd61a7cbb843e0001a4434c58/raw/$OLLAMA_GIST_REVISION/_ollama.zsh" \
   69feeb16c0481d741a679ab6335a9e994c85602a76d83c6449931fc7e33e9b90
+
+# Completions of many other commands. .zshrc adds this directory to fpath once it exists.
+ZSH_COMPLETIONS_DIR="${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}/plugins/zsh-completions"
+if [ ! -d "$ZSH_COMPLETIONS_DIR" ]; then
+  announce zsh-completions
+  git clone --quiet --depth 1 --branch "$ZSH_COMPLETIONS_VERSION" \
+    https://github.com/zsh-users/zsh-completions.git "$ZSH_COMPLETIONS_DIR" || warn "zsh-completions was not installed"
+fi
 
 
 # A completion that could not be refreshed is not worth failing the setup over:
