@@ -122,6 +122,7 @@ _teleport          teleport --completion-script-zsh
 _tbot              tbot --completion-script-zsh
 _tctl              tctl --completion-script-zsh
 _tsh               tsh --completion-script-zsh
+_rta               rta completion zsh
 _trivy             trivy completion zsh
 _velero            velero completion zsh
 _yq                yq completion zsh

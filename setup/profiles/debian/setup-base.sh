@@ -165,9 +165,11 @@ install_additional_setup() {
     lazydocker@latest \
     lazygit@latest \
     aqua:neovim/neovim@latest \
+    restic@latest \
     ttyd@latest \
     vhs@latest \
     github:tldr-pages/tlrc@latest
+  install_rta
 
 
   # Install gh extensions
