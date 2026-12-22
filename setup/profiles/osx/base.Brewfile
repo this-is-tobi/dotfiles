@@ -33,6 +33,7 @@ unless lite
   brew "nmap"
   brew "nvim"
   brew "pandoc"
+  brew "restic"
   brew "tlrc"
   brew "ttyd"
   brew "vhs"

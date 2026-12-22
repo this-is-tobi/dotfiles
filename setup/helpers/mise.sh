@@ -184,6 +184,16 @@ mise_rate_limit_hint() {
   printf "Export MISE_GITHUB_TOKEN (or GITHUB_TOKEN) before running the setup again, or keep it in ~/.config/dotfiles/secrets.env. A token without any scope is enough. mise does not read GH_TOKEN.\n\n" >&2
 }
 
+# install_rta: the author's CLI, from its GitHub releases on both systems (it has no
+# Homebrew formula). One that is there already is left alone: it can be a build from
+# source, which the release would otherwise hide.
+install_rta() {
+  if [ ! -x "$(command -v rta)" ]; then
+    printf "\n\n${red}[mise] =>${no_color} Install rta\n\n"
+    mise_use github:this-is-tobi/rta@latest
+  fi
+}
+
 # Install tools globally and pin them in ~/.config/mise/config.toml.
 #
 # Retried because the aqua and ubi backends resolve versions through the GitHub

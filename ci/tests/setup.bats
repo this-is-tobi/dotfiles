@@ -210,6 +210,26 @@ make_signing_key() {
 
 # --- profiles
 
+@test "rta comes with the full setup only, and never on top of one that is there" {
+  for tool in brew mise gh curl docker; do stub "$tool"; done
+  export DOTFILES_DRY_RUN=1 USER="${USER:-$(id -un)}"
+  for os in osx debian; do
+    base="$REPO_ROOT/setup/profiles/$os/setup-base.sh"
+    rm -f "$STUBS/rta"
+    PATH="$STUBS:/usr/bin:/bin" run "$base"
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"mise use --global github:this-is-tobi/rta@latest"* ]]
+    FULL_MODE_SETUP=false PATH="$STUBS:/usr/bin:/bin" run "$base"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"this-is-tobi/rta"* ]]
+    stub rta
+    PATH="$STUBS:/usr/bin:/bin" run "$base"
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"this-is-tobi/rta"* ]]
+  done
+}
+
 # run_debian_ai <fingerprint of the key that is served>: the Debian AI profile, with
 # root, the network and the package managers replaced. A downloaded script records
 # that it ran.

@@ -16,6 +16,8 @@ SCRIPT_PATH="$( cd -- "$(dirname "$0")/../.." >/dev/null 2>&1 && pwd -P )"
 . "$SCRIPT_PATH/helpers/fonts.sh"
 # shellcheck source=../../helpers/brew.sh
 . "$SCRIPT_PATH/helpers/brew.sh"
+# shellcheck source=../../helpers/mise.sh
+. "$SCRIPT_PATH/helpers/mise.sh"
 
 # The nerd fonts go to ~/.fonts like on Debian, and to ~/Library/Fonts for macOS
 install_fonts() {
@@ -32,6 +34,9 @@ install_lite_setup() {
 }
 
 install_additional_setup() {
+  install_rta
+
+
   # Install gh extensions
   printf "\n\n${red}[base] =>${no_color} Install gh extensions\n\n"
   # The list is read once instead of piped into `grep -q`: grep exits at its first
