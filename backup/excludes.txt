@@ -1,0 +1,81 @@
+# What backup.sh leaves out, as restic exclude patterns
+# (https://restic.readthedocs.io/en/stable/040_backup.html#excluding-files).
+# A pattern without a leading / matches at any depth, $HOME is expanded.
+#
+# Only what a tool can bring back belongs here, under a name nobody gives to
+# their own work. build, dist, target and coverage are not in the list for that
+# reason: projects keep hand-written files in directories of that name. Caches
+# that tag themselves (CACHEDIR.TAG: cargo's target, pytest, mypy, ruff, ...) are
+# left out by --exclude-caches. Anything specific to one machine goes in a file of
+# its own, see BACKUP_EXCLUDE_FILE.
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Plain copies made by the versions of backup.sh that did not use restic
+backup_[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]-[0-9][0-9]-[0-9][0-9]
+
+# Dependencies and generated output of projects
+.angular
+.cache
+.gradle
+.next
+.nuxt
+.output
+.parcel-cache
+.svelte-kit
+.terraform
+.terragrunt-cache
+.tox
+.turbo
+.venv
+__pycache__
+node_modules
+venv
+
+# Caches of applications (Chromium and Electron ones: Brave, VS Code, ...)
+CacheStorage
+CachedData
+Code Cache
+Crashpad
+DawnCache
+GPUCache
+ScriptCache
+$HOME/Library/Application Support/BraveSoftware/Brave-Browser/Default/Cache
+$HOME/.config/**/Cache
+$HOME/.config/**/Caches
+$HOME/.config/**/cache
+$HOME/.config/**/Logs
+$HOME/.config/**/logs
+$HOME/.config/Code/User/workspaceStorage
+$HOME/Library/Application Support/Code/User/workspaceStorage
+
+# Caches, downloads and session state of command line tools
+$HOME/.aws/cli/cache
+$HOME/.aws/sso/cache
+$HOME/.claude/backups
+$HOME/.claude/cache
+$HOME/.claude/file-history
+$HOME/.claude/ide
+$HOME/.claude/plugins
+$HOME/.claude/sessions
+$HOME/.claude/shell-snapshots
+$HOME/.continue/index
+$HOME/.copilot/ide
+$HOME/.copilot/pkg
+$HOME/.copilot/session-state
+$HOME/.docker/buildx
+$HOME/.docker/desktop
+$HOME/.docker/mutagen
+$HOME/.docker/run
+$HOME/.docker/sbom
+$HOME/.docker/scan
+$HOME/.docker/scout
+$HOME/.kube/cache
+$HOME/.kube/http-cache
+$HOME/.terraform.d/plugin-cache
+
+# Keep last, it overrides everything above: a branch named venv/x is a file
+# under .git/refs/heads/venv, and must not go missing from a repository
+!.git/**

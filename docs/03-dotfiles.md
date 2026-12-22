@@ -265,14 +265,7 @@ The setup scripts back up before they replace. Each file `-d` writes goes throug
 
 This covers the files the setup copies or merges itself. `~/.claude/settings.json` and the VS Code `settings.json` are merged, so what you added there stays; the other files are replaced, so what you added to them only survives in the backup (for the shell, use `~/.zshrc.local` and `~/.gitconfig.local`). The instructions that the remote AI agent installer writes under `~/.claude` and `~/.copilot` follow that script's own rules (see [AI Assistants](07-ai.md)), and `~/.gitconfig.local` and `secrets.env` are never overwritten in the first place.
 
-For a full backup of your machine's configuration, use the backup scripts, which are separate from this mechanism:
-
-```sh
-# Manual backup
-./backup/backup-osx.sh
-# or
-./backup/backup-debian.sh
-```
+For a backup of the credentials, configuration and projects of the machine, which is separate from this mechanism, see [Backup & Restore](09-backup-restore.md).
 
 ## Customization Guidelines
 
