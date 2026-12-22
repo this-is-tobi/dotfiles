@@ -230,7 +230,7 @@ The `tools` function is special - it allows executing remote utility scripts fro
 
 The script is downloaded to a temporary file first and only run once the download succeeded (no `curl | bash`); the file is removed afterwards. The name has to be a plain script name: letters, digits, `.`, `_` and `-`, ending in `.sh` (anything else, such as a path, is refused before any download).
 
-It follows the `main` branch of the tools repository, like the AI agent installer of the same repository. That repository tags its Docker image releases (`backup-v1.4.3`, ...), not the shell scripts, so there is no script release to follow: to pin what gets downloaded, set `TOOLS_REF` to a commit SHA (or any branch or tag), for one call (`TOOLS_REF=<sha> tools <script_name>.sh`) or for the session (`export TOOLS_REF=<sha>`, or in `~/.zshrc.local`). A `TOOLS_REF` that is not a plain git ref name is refused.
+It follows the `main` branch of the tools repository, unlike the setup scripts, which pin a commit of it. That repository tags its Docker image releases (`backup-v1.4.3`, ...), not the shell scripts, so there is no script release to follow: to pin what gets downloaded, set `TOOLS_REF` to a commit SHA (or any branch or tag), for one call (`TOOLS_REF=<sha> tools <script_name>.sh`) or for the session (`export TOOLS_REF=<sha>`, or in `~/.zshrc.local`). A `TOOLS_REF` that is not a plain git ref name is refused.
 
 **Usage:**
 ```sh

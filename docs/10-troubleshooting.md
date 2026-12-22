@@ -22,12 +22,12 @@ bash setup/setup-osx.sh
 
 **Problem:** You want to see which profiles and steps a run would use before it installs anything
 
-**Solution:** `-n` prints the resolved settings and exits. It installs and changes nothing:
+**Solution:** `-n` prints the resolved settings, then every command that would change the machine instead of running it:
 ```sh
 ./setup/setup-osx.sh -n -p base,js -d
 ```
 
-An unknown profile name stops the run with `Error: unknown profile '<name>'` and exit status 1, and the message lists the valid profiles. The backup scripts have the same flag: `./backup/backup-osx.sh -n` shows what a backup would copy without creating anything.
+An unknown profile name stops the run with `Error: unknown profile '<name>'` and exit status 1, and the message lists the valid profiles. An unknown flag prints the help and exits with status 1 too. The backup scripts have the same flag: `./backup/backup-osx.sh -n` lists what a backup would save.
 
 ### Profiles or Dotfiles Not Installed
 
@@ -837,39 +837,9 @@ ps aux | grep -E "(zsh|docker|kubectl)"
 
 ### Backup Script Fails
 
-**Problem:** Backup doesn't complete, or nothing is created
+**Problem:** The backup exits with an error, or says `Backup incomplete`
 
-**Solutions:**
-
-1. **Use the right flags:** the output directory is `-o` (there is no `-d`). Any unknown flag prints the help and exits with status 1:
-```sh
-./backup/backup-osx.sh -o ~/backups
-```
-
-2. **Preview with a dry run:** `-n` shows what would be copied and creates nothing:
-```sh
-./backup/backup-osx.sh -n -o ~/backups
-```
-
-3. **Check destination exists and is writable:**
-```sh
-mkdir -p ~/backups
-ls -la ~/backups
-```
-
-4. **Check disk space:**
-```sh
-df -h
-```
-
-5. **Check the warnings at the end:** a single item that fails (for example a broken symlink, an unreadable file, or a GPG export that could not get the key's passphrase) does not stop the run. It is listed in a final warning, the output ends with `Backup incomplete.` instead of `Backup complete.`, and the exit status is `2` (`1` means a usage error and nothing was backed up). A command chained with `&&`, such as `backup ... && rclone sync ...`, therefore does not sync a partial backup: fix the listed items and run it again. See [Exit status](09-backup-restore.md#exit-status). The script also needs `rclone` (installed by the base profile).
-
-6. **Run with verbose output:**
-```sh
-bash -x backup/backup-osx.sh -o ~/backups
-```
-
-A backup is private (mode `700`) but not encrypted: see [Backup & Restore](09-backup-restore.md#security-considerations) before copying it anywhere.
+**Solution:** The exit status tells a backup that did not run (`1`) from one that needs attention (`2`), and the message says why. See [Backup & Restore](09-backup-restore.md#troubleshooting) for the usual ones.
 
 ### Restore Doesn't Work
 
@@ -877,20 +847,21 @@ A backup is private (mode `700`) but not encrypted: see [Backup & Restore](09-ba
 
 **Solutions:**
 
-1. **Verify backup integrity:** each run creates `backup_<timestamp>/` in the output directory, with `etc/`, `dotfiles/`, `home/`, `gpg/` (the exported GPG keys), `rta/` (`kv.age` and `kv.recipients`, when an rta store exists) and, on macOS, `brave/` inside. Each entry only exists when its source does. In a backup made by an earlier version of the scripts, the GPG export is under `dotfiles/.gnupg/backup/` instead of `gpg/`:
+1. **Look at what the backup holds**, with the settings of the repository loaded:
 ```sh
-BACKUP=~/backups/backup_<timestamp>
-ls -la "$BACKUP" "$BACKUP/dotfiles"
+set -a; . ~/.config/dotfiles/backup.env; set +a
+restic snapshots
+restic ls latest | less
 ```
 
-2. **Copy files manually:**
+2. **Restore next to the original**, compare, then copy what you need:
 ```sh
-cp "$BACKUP/dotfiles/.zshrc" ~/
+restic restore "latest:$HOME/.config" --target ~/restored/.config
 ```
 
-3. **Check ownership:**
+3. **Check the repository itself:**
 ```sh
-sudo chown -R $USER:$USER ~/backups
+restic check --read-data-subset=5%
 ```
 
 4. **Restore permissions:**
@@ -951,8 +922,8 @@ sudo apt update && sudo apt upgrade  # Linux
 brew cleanup  # macOS
 sudo apt autoremove  # Linux
 
-# Backup regularly (private but not encrypted, see Backup & Restore)
-./backup/backup-osx.sh -o ~/backups
+# Check the backups (they should be scheduled, see Backup & Restore)
+./backup/backup-osx.sh -c
 ```
 
 ### Version Pinning

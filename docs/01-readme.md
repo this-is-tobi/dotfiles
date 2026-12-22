@@ -39,7 +39,7 @@ Choose from multiple installation profiles to match your workflow:
 - Package installation from multiple sources (Homebrew, apt, mise, uv, npm, etc.)
 
 ### Backup & Restore
-Dedicated backup scripts copy your dotfiles and configurations into a private local directory (`backup_<timestamp>`). The result is not encrypted, see [Backup & Restore](./09-backup-restore.md).
+The backup scripts save your credentials, configuration and projects to an encrypted [restic](https://restic.net) repository, on a drive, a server or a cloud storage. See [Backup & Restore](./09-backup-restore.md).
 
 ### Custom Utilities
 - Shell functions for common tasks
@@ -64,6 +64,7 @@ Package sources differ per platform by design:
 ```
 dotfiles/
 ├── backup/          # Backup scripts for different platforms
+├── ci/              # Tests, and the tools the checks run with
 ├── dotfiles/        # Template configuration files
 ├── setup/           # Installation scripts, helpers and profiles
 └── docs/            # Documentation (you are here!)
