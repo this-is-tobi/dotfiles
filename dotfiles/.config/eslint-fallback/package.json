@@ -7,5 +7,8 @@
   "dependencies": {
     "@antfu/eslint-config": "^10.0.0",
     "eslint": "^10.7.0"
+  },
+  "overrides": {
+    "katex": "^0.18.2"
   }
 }
