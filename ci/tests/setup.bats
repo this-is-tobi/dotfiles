@@ -208,6 +208,82 @@ make_signing_key() {
   done
 }
 
+# --- profiles
+
+# run_debian_ai <fingerprint of the key that is served>: the Debian AI profile, with
+# root, the network and the package managers replaced. A downloaded script records
+# that it ran.
+run_debian_ai() {
+  stub mise
+  printf '#!/bin/sh\necho "sudo $*" >> "%s"\nif [ "$1" = tee ]; then cat >> "%s"; fi\n' "$CALLS" "$CALLS" > "$STUBS/sudo"
+  printf '#!/bin/sh\necho amd64\n' > "$STUBS/dpkg"
+  printf '#!/bin/sh\necho pub:\necho fpr:::::::::%s:\n' "$1" > "$STUBS/gpg"
+  cat > "$STUBS/curl" <<'STUB'
+#!/bin/sh
+while [ $# -gt 0 ]; do
+  case "$1" in
+    https://*) url="$1";;
+    -o) shift; file="$1";;
+  esac
+  shift
+done
+echo "curl $url" >> "$CALLS"
+[ "$file" = /dev/null ] || echo 'echo "script ran, OLLAMA_VERSION=$OLLAMA_VERSION" >> "$CALLS"' > "$file"
+STUB
+  chmod 755 "$STUBS"/*
+  PATH="$STUBS:/usr/bin:/bin" https_proxy=http://proxy:3128 run "$REPO_ROOT/setup/profiles/debian/setup-ai.sh"
+  echo "$output"
+  cat "$CALLS"
+}
+
+CLAUDE_CODE_FINGERPRINT=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
+
+@test "claude-code comes from its signed apt repository on Debian" {
+  run_debian_ai "$CLAUDE_CODE_FINGERPRINT"
+  [ "$status" -eq 0 ]
+  grep -qF "deb [arch=amd64 signed-by=/etc/apt/keyrings/claude-code.asc] https://downloads.claude.ai/claude-code/apt/stable stable main" "$CALLS"
+  grep -qE 'apt-get .*Acquire::https::Proxy::downloads.claude.ai=http://proxy:3128 .*install -y claude-code' "$CALLS"
+}
+
+@test "claude-code is skipped, not the rest, when the repository serves another key" {
+  run_debian_ai 0000000000000000000000000000000000000000
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Warning: claude-code could not be installed"* ]]
+  run grep -E 'sudo tee|install -y claude-code' "$CALLS"
+  [ "$status" -eq 1 ]
+  grep -q 'ollama' "$CALLS"
+}
+
+@test "the ollama script only runs when it is the reviewed one, for a pinned version" {
+  run_debian_ai "$CLAUDE_CODE_FINGERPRINT"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Warning: ollama could not be installed"* ]]
+  run grep 'script ran' "$CALLS"
+  [ "$status" -eq 1 ]
+
+  sha256="$(sed -n 's/^OLLAMA_INSTALL_SHA256="\(.*\)"$/\1/p' "$REPO_ROOT/setup/profiles/debian/setup-ai.sh")"
+  [[ "$sha256" =~ ^[0-9a-f]{64}$ ]]
+  printf '#!/bin/sh\necho "%s  $1"\n' "$sha256" > "$STUBS/sha256sum"
+  run_debian_ai "$CLAUDE_CODE_FINGERPRINT"
+  [ "$status" -eq 0 ]
+  grep -qE 'apt-get .*install -y zstd' "$CALLS"
+  version="$(sed -n 's|^curl https://github.com/ollama/ollama/releases/download/v\(.*\)/install.sh$|\1|p' "$CALLS" | tail -n 1)"
+  grep -qxF "script ran, OLLAMA_VERSION=$version" "$CALLS"
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+}
+
+@test "claude-code and ollama are left alone when they are there, and out of the lite setup" {
+  stub claude
+  stub ollama
+  run_debian_ai "$CLAUDE_CODE_FINGERPRINT"
+  [ "$status" -eq 0 ]
+  rm "$STUBS/claude" "$STUBS/ollama"
+  FULL_MODE_SETUP=false run_debian_ai "$CLAUDE_CODE_FINGERPRINT"
+  [ "$status" -eq 0 ]
+  run grep -E 'claude|ollama' "$CALLS"
+  [ "$status" -eq 1 ]
+}
+
 # --- completions.sh
 
 @test "zsh-completions is cloned at its pinned release" {

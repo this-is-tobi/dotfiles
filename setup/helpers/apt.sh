@@ -20,14 +20,14 @@ no_color="${no_color:-\033[0m}"
 export DOTFILES_APT_UPDATED="${DOTFILES_APT_UPDATED:-}"
 
 # The hosts of the third-party apt repositories the profiles add (mise, Docker,
-# Teleport). Add the host of a new repository here.
-APT_THIRD_PARTY_HOSTS="mise.jdx.dev download.docker.com apt.releases.teleport.dev"
+# Teleport, Claude Code). Add the host of a new repository here.
+APT_THIRD_PARTY_HOSTS="mise.jdx.dev download.docker.com apt.releases.teleport.dev downloads.claude.ai"
 
 # apt_sudo <apt-get args...>: apt-get as root, non-interactive, with the proxy
 # of the caller. sudo resets the environment, and apt only reads the lowercase
 # http_proxy, https_proxy, ftp_proxy and no_proxy (an uppercase-only setting is
 # passed on in lowercase), so without this the repositories added by the
-# profiles (Docker, Teleport, mise) are unreachable behind a corporate proxy.
+# profiles (Docker, Teleport, mise, ...) are unreachable behind a corporate proxy.
 #
 # apt's own proxy setting beats the environment: a machine with an enterprise
 # apt mirror usually sets Acquire::http(s)::Proxy to a proxy that only serves the
