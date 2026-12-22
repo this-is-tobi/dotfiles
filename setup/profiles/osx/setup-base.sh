@@ -19,10 +19,10 @@ SCRIPT_PATH="$( cd -- "$(dirname "$0")/../.." >/dev/null 2>&1 && pwd -P )"
 
 # The nerd fonts go to ~/.fonts like on Debian, and to ~/Library/Fonts for macOS
 install_fonts() {
-  install_nerd_fonts
-  mkdir -p ~/Library/Fonts
-  cp ~/.fonts/*.ttf ~/Library/Fonts/
-  fc-cache -fv
+  install_nerd_fonts \
+    && mkdir -p ~/Library/Fonts \
+    && cp ~/.fonts/*.ttf ~/Library/Fonts/ \
+    && fc-cache -f
 }
 
 install_lite_setup() {
@@ -45,7 +45,9 @@ install_additional_setup() {
 
   # Install neovim fonts
   printf "\n\n${red}[base] =>${no_color} Install neovim fonts\n\n"
-  run install_fonts
+  if ! run install_fonts; then
+    printf "Warning: the nerd fonts could not be installed, skipping them\n" >&2
+  fi
 }
 
 

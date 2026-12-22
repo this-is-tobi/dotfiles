@@ -156,29 +156,22 @@ install_misc_full() {
     TELEPORT_CHANNEL=stable/${TELEPORT_VERSION?}
     # Optional like Docker: an unreachable repository only warns.
     if ! run install_teleport "$TELEPORT_CHANNEL"; then
-      sudo rm -f /etc/apt/sources.list.d/teleport.list /etc/apt/keyrings/teleport-archive-keyring.asc
-      apt_sources_changed
+      apt_remove_repository teleport
       printf "Warning: teleport could not be installed from apt.releases.teleport.dev, skipping it\n" >&2
     fi
   fi
 }
 
-# Each step is checked: set -e does not apply to a function called from an `if`.
-install_teleport() {
-  add_teleport_apt_repository "$1" || return 1
-  apt_sources_changed
-  apt_install teleport
-}
+# The fingerprint of the key that signs Teleport's apt repository
+TELEPORT_SIGNER_FINGERPRINT="0C5E8BA5658E320D1B031179C87ED53A6282C411"
 
-add_teleport_apt_repository() {
-  local channel="$1"
-  sudo mkdir -p /etc/apt/keyrings
-  # curl runs as the caller, not under sudo: sudo drops the proxy variables
-  curl -fsSL https://apt.releases.teleport.dev/gpg | sudo tee /etc/apt/keyrings/teleport-archive-keyring.asc > /dev/null || return 1
-  # Source os-release to get distribution ID and version codename
-  . /etc/os-release
-  echo "deb [signed-by=/etc/apt/keyrings/teleport-archive-keyring.asc] https://apt.releases.teleport.dev/${ID?} ${VERSION_CODENAME?} ${channel}" \
-    | sudo tee /etc/apt/sources.list.d/teleport.list > /dev/null
+# install_teleport <channel>: from Teleport's apt repository
+install_teleport() {
+  local distro codename url="https://apt.releases.teleport.dev"
+  distro="$(. /etc/os-release && echo "$ID")"
+  codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
+  apt_add_repository teleport "$url/gpg" "$TELEPORT_SIGNER_FINGERPRINT" "$url/$distro" "$codename" "$1" \
+    && apt_install teleport
 }
 
 install_additional_setup() {

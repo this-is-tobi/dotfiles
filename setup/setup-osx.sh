@@ -146,7 +146,7 @@ install_clt() (
 install_homebrew() {
   printf "\n\n${red}Optional.${no_color} Installs homebrew...\n\n"
   export NONINTERACTIVE=1
-  run_remote /bin/bash "https://raw.githubusercontent.com/Homebrew/install/${HOMEBREW_INSTALL_REF:-HEAD}/install.sh"
+  run_remote /bin/bash "https://raw.githubusercontent.com/Homebrew/install/$HOMEBREW_INSTALL_REF/install.sh"
   load_brew
   printf "\nhomebrew version installed :\n%s\n\n" "$(brew --version)"
 }
@@ -206,7 +206,7 @@ if [ ! -d "$HOME/.oh-my-zsh" ]; then
   # --unattended: the installer would otherwise switch the login shell and
   # `exec zsh`, which ends this script right there. KEEP_ZSHRC leaves an
   # existing ~/.zshrc alone (the dotfiles step replaces it, with a backup).
-  KEEP_ZSHRC=yes run_remote sh "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/${OMZ_REF:-master}/tools/install.sh" --unattended
+  KEEP_ZSHRC=yes run_remote sh "https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/$OMZ_REF/tools/install.sh" --unattended
 fi
 
 
@@ -229,9 +229,4 @@ if [[ "$INSTALL_COMPLETIONS" = "true" ]]; then
   i=$(($i + 1))
 
   run "$SCRIPT_PATH/helpers/completions.sh"
-  # .zshrc adds this directory to fpath once it exists
-  ZSH_COMPLETIONS_DIR="${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}/plugins/zsh-completions"
-  if [ ! -d "$ZSH_COMPLETIONS_DIR" ]; then
-    run git clone https://github.com/zsh-users/zsh-completions.git "$ZSH_COMPLETIONS_DIR"
-  fi
 fi

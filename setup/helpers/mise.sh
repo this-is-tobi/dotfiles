@@ -47,11 +47,6 @@ MISE_APT_KEY_URL="https://mise.jdx.dev/gpg-key.pub"
 MISE_SIGNER_FINGERPRINT="24853EC9F655CE80B48E6C3A8B81C9D17413A06D"
 MISE_APT_REPO="https://mise.jdx.dev/deb"
 
-# Exit status of install_mise_apt when mise.jdx.dev cannot be used (blocked by
-# a proxy, down, or answering with something that is not mise's key) as opposed
-# to a failure that must stop the run. ensure_mise falls back to GitHub on it.
-MISE_APT_UNAVAILABLE=3
-
 # Install mise itself if it isn't on PATH yet. Every profile calls this so that
 # a profile can be run standalone, without the base profile.
 #
@@ -71,7 +66,7 @@ ensure_mise() {
     run brew install mise
   elif [ -x "$(command -v apt-get)" ]; then
     run install_mise_apt || status=$?
-    if [ "$status" -eq "$MISE_APT_UNAVAILABLE" ]; then
+    if [ "$status" -eq "$APT_REPOSITORY_UNAVAILABLE" ]; then
       install_mise_github
     else
       return "$status"
@@ -82,48 +77,17 @@ ensure_mise() {
   fi
 }
 
-# Add mise's apt repository, signed-by its key, then install mise from it. The
-# key is only trusted when it is the one key with the published fingerprint.
-#
-# Exits MISE_APT_UNAVAILABLE when mise.jdx.dev cannot be used, and 1 when it
-# answers with a key that is not the published one, which is never worked around.
-install_mise_apt() (
-  local fingerprints keyring=/etc/apt/keyrings/mise-archive-keyring.asc
-  # Not local: bash 3.2 drops a function's locals before the EXIT trap of its
-  # subshell runs, and the subshell keeps these variables to itself anyway.
-  tmp="$(mktemp -d)"
-  trap 'rm -rf "$tmp"' EXIT
-  # gpg is one of the commons, but a profile can run on its own
-  command -v gpg >/dev/null 2>&1 || apt_install gnupg
-  if ! curl -fsSL --connect-timeout 15 "$MISE_APT_KEY_URL" -o "$tmp/mise.asc"; then
-    printf "Warning: could not download %s\n" "$MISE_APT_KEY_URL" >&2
-    exit "$MISE_APT_UNAVAILABLE"
-  fi
-  # A throwaway GNUPGHOME: reading the key must not create or touch ~/.gnupg
-  fingerprints="$(GNUPGHOME="$tmp" gpg --batch --show-keys --with-colons "$tmp/mise.asc" \
-    | awk -F: '$1 == "pub" { primary = 1; next } $1 == "fpr" && primary { print $10; primary = 0 }')" || true
-  if [ -z "$fingerprints" ]; then
-    # Typically the block page of a proxy, served with a 200
-    printf "Warning: %s does not serve a GPG key\n" "$MISE_APT_KEY_URL" >&2
-    exit "$MISE_APT_UNAVAILABLE"
-  fi
-  if [ "$fingerprints" != "$MISE_SIGNER_FINGERPRINT" ]; then
-    printf "Error: %s is not mise's signing key (expected the fingerprint %s, got: %s)\n" \
-      "$MISE_APT_KEY_URL" "$MISE_SIGNER_FINGERPRINT" "$fingerprints" >&2
-    exit 1
-  fi
-  sudo install -d -m 755 /etc/apt/keyrings
-  sudo install -m 644 "$tmp/mise.asc" "$keyring"
-  echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] $MISE_APT_REPO stable main" \
-    | sudo tee /etc/apt/sources.list.d/mise.list > /dev/null
-  apt_sources_changed
+# Install mise from its apt repository. Returns APT_REPOSITORY_UNAVAILABLE when
+# mise.jdx.dev cannot be used, and 1 when it answers with a key that is not the
+# published one, which is never worked around.
+install_mise_apt() {
+  apt_add_repository mise "$MISE_APT_KEY_URL" "$MISE_SIGNER_FINGERPRINT" "$MISE_APT_REPO" stable main || return
   if ! apt_install mise; then
-    # An unreachable repository would also make every later `apt-get update` fail
-    sudo rm -f /etc/apt/sources.list.d/mise.list "$keyring"
+    apt_remove_repository mise
     printf "Warning: could not install mise from %s\n" "$MISE_APT_REPO" >&2
-    exit "$MISE_APT_UNAVAILABLE"
+    return "$APT_REPOSITORY_UNAVAILABLE"
   fi
-)
+}
 
 # download_mise_release: put the mise binary of the latest GitHub release (or of
 # $MISE_VERSION) into ~/.local/bin, which is on PATH.
@@ -149,7 +113,7 @@ download_mise_release() (
   esac
   version="${MISE_VERSION:-}"
   if [ -z "$version" ]; then
-    version="$(curl -fsSLI -o /dev/null -w '%{url_effective}' https://github.com/jdx/mise/releases/latest)" || exit 1
+    version="$(curl -fsSLI --proto '=https' -o /dev/null -w '%{url_effective}' https://github.com/jdx/mise/releases/latest)" || exit 1
     version="${version##*/}"
   fi
   case "$version" in
@@ -161,7 +125,7 @@ download_mise_release() (
   esac
   base="https://github.com/jdx/mise/releases/download/$version"
   asset="mise-$version-linux-$arch.tar.gz"
-  curl -fsSL "$base/SHASUMS256.txt" -o "$tmp/SHASUMS256.txt" || exit 1
+  download "$base/SHASUMS256.txt" "$tmp/SHASUMS256.txt" || exit 1
   expected="$(awk -v asset="./$asset" '$2 == asset { print $1 }' "$tmp/SHASUMS256.txt")"
   if [ -z "$expected" ]; then
     printf "Error: %s/SHASUMS256.txt does not list %s\n" "$base" "$asset" >&2
