@@ -15,7 +15,7 @@ The setup does not install the Command Line Tools and Homebrew silently. When on
 
 ### Debian/Ubuntu
 - Debian or Ubuntu: Docker's apt repository is chosen from `/etc/os-release` (`debian` or `ubuntu`), and the base profile stops with an error when it has to install Docker on any other distribution
-- `sudo` privileges: apt, locale generation, `usermod -s` and the Docker, Teleport and mise repositories all go through `sudo`
+- `sudo` privileges: apt, locale generation, `usermod -s` and the Docker, Teleport, Claude Code and mise repositories all go through `sudo`
 - `git`, to clone the repository (the commons step also installs it)
 - Internet connection
 
@@ -150,19 +150,19 @@ Display all available options:
 
 These variables are read from the environment, so set them in front of the command (`TOOLS_REF=<tag> ./setup/setup-osx.sh -p base`) or in a Dockerfile `ENV`:
 
-| Variable               | Default                          | Effect                                                                                                                           |
-| ---------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `TOOLS_REF`            | `main`                           | Tag or commit SHA of the [tools](https://github.com/this-is-tobi/tools) repository, which provides the downloaded helper scripts |
-| `OMZ_REF`              | `master`                         | Git ref of the oh-my-zsh installer                                                                                               |
-| `HOMEBREW_INSTALL_REF` | `HEAD`                           | Git ref of the Homebrew installer (macOS)                                                                                        |
-| `HOMEBREW_NO_ASK`      | `1`                              | Skips the confirmation Homebrew asks before each install, so a run needs no input (macOS). A value you set is kept               |
-| `DEVOPS_CATEGORIES`    | `all`                            | Devops categories to install, comma-separated (`k8s`, `iac`, `cloud`, `misc`)                                                    |
-| `ANSIBLE_PYTHON`       | `3.13`                           | Python that `uv` pins for ansible and ansible-lint (Debian)                                                                      |
-| `TELEPORT_VERSION`     | `v18`                            | Teleport release channel (Debian, see below)                                                                                     |
-| `MISE_GITHUB_TOKEN`    | unset                            | GitHub token mise uses for its API calls, see [mise Issues](#mise-issues)                                                        |
-| `DOTFILES_BACKUP_DIR`  | `~/.dotfiles-backup/<timestamp>` | Where `-d` saves the files it replaces                                                                                           |
+| Variable               | Default                          | Effect                                                                                                                               |
+| ---------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `TOOLS_REF`            | a pinned commit                  | Branch, tag or commit of the [tools](https://github.com/this-is-tobi/tools) repository, which provides the downloaded helper scripts |
+| `OMZ_REF`              | a pinned commit                  | Git ref of the oh-my-zsh installer                                                                                                   |
+| `HOMEBREW_INSTALL_REF` | a pinned commit                  | Git ref of the Homebrew installer (macOS)                                                                                            |
+| `HOMEBREW_NO_ASK`      | `1`                              | Skips the confirmation Homebrew asks before each install, so a run needs no input (macOS). A value you set is kept                   |
+| `DEVOPS_CATEGORIES`    | `all`                            | Devops categories to install, comma-separated (`k8s`, `iac`, `cloud`, `misc`)                                                        |
+| `ANSIBLE_PYTHON`       | `3.13`                           | Python that `uv` pins for ansible and ansible-lint (Debian)                                                                          |
+| `TELEPORT_VERSION`     | `v18`                            | Teleport release channel (Debian, see below)                                                                                         |
+| `MISE_GITHUB_TOKEN`    | unset                            | GitHub token mise uses for its API calls, see [mise Issues](#mise-issues)                                                            |
+| `DOTFILES_BACKUP_DIR`  | `~/.dotfiles-backup/<timestamp>` | Where `-d` saves the files it replaces                                                                                               |
 
-Pin `TOOLS_REF`, `OMZ_REF` and `HOMEBREW_INSTALL_REF` to a tag or a commit SHA when you need a reproducible run: they follow the default branch otherwise. See [DevOps Profile](04-profiles.md#devops-profile) for what each `DEVOPS_CATEGORIES` category installs.
+The commits of `TOOLS_REF`, `OMZ_REF` and `HOMEBREW_INSTALL_REF` are in `setup/helpers/remote.sh`, and Renovate proposes their updates. Set `TOOLS_REF=main` to run what the tools repository has now. Two things are not covered by these pins: the oh-my-zsh installer clones the current version of oh-my-zsh, and the Ollama script the setup runs on Debian, itself pinned and checked, downloads an archive it does not check (see [AI Profile](04-profiles.md#ai-profile)). See [DevOps Profile](04-profiles.md#devops-profile) for what each `DEVOPS_CATEGORIES` category installs.
 
 ### Non-Interactive Mode
 
@@ -407,9 +407,9 @@ checksum, and put the `mise` binary in `~/.local/bin`.
 
 ### Behind a Corporate Proxy
 
-Export the proxy variables (`http_proxy`, `https_proxy`, `no_proxy`; upper case works too) in the shell that starts the script, and run it as your own user: `sudo ./setup-debian.sh` drops them (see [Debian/Ubuntu](#debianubuntu)). The downloads of the script, mise, `uv`, `npm`, `go` and `git` read them from the environment, and the script passes them on to the `sudo apt-get` calls itself, which is what reaches the Docker, Teleport and mise apt repositories. Those three repositories are reached through that proxy even when apt is configured with another one (`apt-config dump | grep -i proxy`), as it is on a machine with an enterprise apt mirror: such a proxy often serves the mirror only and answers `407 Proxy Authentication Required` for anything else, and apt's own setting would otherwise win over the environment. The mirror itself keeps using apt's proxy.
+Export the proxy variables (`http_proxy`, `https_proxy`, `no_proxy`; upper case works too) in the shell that starts the script, and run it as your own user: `sudo ./setup-debian.sh` drops them (see [Debian/Ubuntu](#debianubuntu)). The downloads of the script, mise, `uv`, `npm`, `go` and `git` read them from the environment, and the script passes them on to the `sudo apt-get` calls itself, which is what reaches the Docker, Teleport, Claude Code and mise apt repositories. Those four repositories are reached through that proxy even when apt is configured with another one (`apt-config dump | grep -i proxy`), as it is on a machine with an enterprise apt mirror: such a proxy often serves the mirror only and answers `407 Proxy Authentication Required` for anything else, and apt's own setting would otherwise win over the environment. The mirror itself keeps using apt's proxy.
 
-A proxy can also treat clients differently: `curl` and `git` get through while `apt` is answered `407 Proxy Authentication Required` (the proxy wants credentials from it, and from mise). apt reads credentials from the proxy URL like the other tools, `http://user:password@host:port` (`@`, `:` and `/` in the password written as `%40`, `%3A` and `%2F`), and the two apt repositories the setup adds, Docker's and Teleport's, are optional: when they cannot be reached the setup removes the repository, prints a warning and carries on without that package. mise has its own fallback, see above.
+A proxy can also treat clients differently: `curl` and `git` get through while `apt` is answered `407 Proxy Authentication Required` (the proxy wants credentials from it, and from mise). apt reads credentials from the proxy URL like the other tools, `http://user:password@host:port` (`@`, `:` and `/` in the password written as `%40`, `%3A` and `%2F`), and the apt repositories of Docker, Teleport and Claude Code are optional: when they cannot be reached the setup removes the repository, prints a warning and carries on without that package. mise has its own fallback, see above.
 
 If the proxy inspects TLS (a certificate error rather than a connection error), install its CA certificate first: copy it as a `.crt` file into `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates`. `curl`, `git`, `go` and apt then trust it. `uv` and Node use their own certificate lists unless told otherwise:
 
@@ -432,7 +432,7 @@ rm -rf ~/.oh-my-zsh
 To remove installed configurations:
 
 ```sh
-# Backup first!
+# Backup first! (see docs/09-backup-restore.md)
 ./backup/backup-osx.sh  # or backup-debian.sh
 
 # Remove dotfiles (~/.config/dotfiles holds your secrets.env, ~/.gitconfig.local your Git identity)

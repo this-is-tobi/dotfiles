@@ -46,45 +46,53 @@ The **Base** profile provides enhanced CLI tools and common applications for dai
 
 ### Command Line Interfaces
 
-| Package                                                            | Description                                                                                                | Lite | macOS    | Debian |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---- | -------- | ------ |
-| [bat](https://github.com/sharkdp/bat)                              | Cat command with syntax highlighting                                                                       | ✓    | homebrew | mise   |
-| [bat-extras](https://github.com/eth-p/bat-extras)                  | Bat combo with other commands (batgrep, batman, etc.)                                                      | ✓    | homebrew | shell  |
-| [chafa](https://hpjansson.org/chafa)                               | Image viewer in terminal                                                                                   | -    | homebrew | apt    |
-| [cheat](https://github.com/cheat/cheat)                            | Create and view interactive cheat sheets                                                                   | ✓    | homebrew | mise   |
-| [coreutils](https://www.gnu.org/software/coreutils)                | Basic file, shell and text manipulation utilities (Debian)                                                 | ✓    | -        | apt    |
-| [docker](https://www.docker.com)                                   | Container runtime (Debian: CLI/engine via apt; macOS: bundled with Docker Desktop, see Applications below) | ✓    | -        | apt    |
-| [exiftool](https://exiftool.org)                                   | Metadata writer and reader tool                                                                            | -    | homebrew | apt    |
-| [eza](https://eza.rocks)                                           | Modern ls replacement with colors and icons                                                                | ✓    | homebrew | mise   |
-| [fd](https://github.com/sharkdp/fd)                                | Simple, fast alternative to 'find'                                                                         | ✓    | homebrew | mise   |
-| [ffmpeg](https://ffmpeg.org)                                       | Audio video manipulation tool                                                                              | -    | homebrew | apt    |
-| [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig) | Font configuration library, provides fc-cache (Debian)                                                     | -    | -        | apt    |
-| [fzf](https://github.com/junegunn/fzf)                             | Command-line fuzzy finder                                                                                  | ✓    | homebrew | mise   |
-| [gh](https://cli.github.com)                                       | GitHub official CLI                                                                                        | -    | homebrew | mise   |
-| [glab](https://gitlab.com/gitlab-org/cli)                          | GitLab official CLI                                                                                        | -    | homebrew | mise   |
-| [glow](https://github.com/charmbracelet/glow)                      | Render markdown in the CLI with pizzazz                                                                    | ✓    | homebrew | mise   |
-| [lazydocker](https://github.com/jesseduffield/lazydocker)          | Simple terminal UI for docker commands                                                                     | -    | homebrew | mise   |
-| [lazygit](https://github.com/jesseduffield/lazygit)                | Simple terminal UI for git commands                                                                        | -    | homebrew | mise   |
-| [man](https://www.nongnu.org/man-db)                               | Manual page viewer (Debian)                                                                                | ✓    | -        | apt    |
-| [man-db](https://www.nongnu.org/man-db)                            | Manual page database and tools (Debian)                                                                    | ✓    | -        | apt    |
-| [manpages-dev](https://packages.debian.org/en/sid/manpages-dev)    | Manual pages about using GNU/Linux for development                                                         | ✓    | -        | apt    |
-| [mise](https://mise.jdx.dev)                                       | Version manager: language runtimes on both platforms, plus CLI binaries on Debian                          | ✓    | homebrew | apt    |
-| [nerd-fonts](https://github.com/ryanoasis/nerd-fonts)              | Hack and Symbols Only fonts for neovim (copied to ~/.fonts, on macOS also ~/Library/Fonts)                 | -    | shell    | shell  |
-| [nmap](https://nmap.org)                                           | Network port scanning utility                                                                              | -    | homebrew | apt    |
-| [nvim](https://neovim.io)                                          | Hyperextensible Vim-based text editor                                                                      | -    | homebrew | mise   |
-| [pandoc](https://pandoc.org)                                       | Universal markup converter                                                                                 | -    | homebrew | apt    |
-| [rclone](https://rclone.org)                                       | Swiss army knife of cloud storage                                                                          | ✓    | homebrew | mise   |
-| [ripgrep](https://github.com/BurntSushi/ripgrep)                   | Recursively search directories for regex patterns                                                          | ✓    | homebrew | mise   |
-| [sshs](https://github.com/quantumsheep/sshs)                       | Interactive SSH client                                                                                     | ✓    | homebrew | mise   |
-| [tlrc](https://github.com/tldr-pages/tlrc)                         | tldr client (official), simplified man pages                                                               | -    | homebrew | mise   |
-| [tree](https://mama.indstate.edu/users/ice/tree)                   | Display filesystem as tree                                                                                 | ✓    | homebrew | apt    |
-| [ttyd](https://github.com/tsl0922/ttyd)                            | Share terminal over the web                                                                                | -    | homebrew | mise   |
-| [vhs](https://github.com/charmbracelet/vhs)                        | CLI home video recorder (terminal recordings)                                                              | -    | homebrew | mise   |
-| [vim](https://www.vim.org)                                         | Ubiquitous text editor                                                                                     | ✓    | homebrew | apt    |
-| [watch](https://en.wikipedia.org/wiki/Watch_(command))             | Execute a program periodically                                                                             | ✓    | homebrew | apt    |
-| [yq](https://github.com/mikefarah/yq)                              | YAML processor (like jq for YAML)                                                                          | ✓    | homebrew | mise   |
+| Package                                                            | Description                                                                                                | Lite | macOS    | Debian  |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---- | -------- | ------- |
+| [bat](https://github.com/sharkdp/bat)                              | Cat command with syntax highlighting                                                                       | ✓    | homebrew | mise    |
+| [bat-extras](https://github.com/eth-p/bat-extras)                  | Bat combo with other commands (batgrep, batman, etc.)                                                      | ✓    | homebrew | shell   |
+| [chafa](https://hpjansson.org/chafa)                               | Image viewer in terminal                                                                                   | -    | homebrew | apt     |
+| [cheat](https://github.com/cheat/cheat)                            | Create and view interactive cheat sheets                                                                   | ✓    | homebrew | mise    |
+| [coreutils](https://www.gnu.org/software/coreutils)                | Basic file, shell and text manipulation utilities (Debian)                                                 | ✓    | -        | apt     |
+| [docker](https://www.docker.com)                                   | Container runtime (Debian: CLI/engine via apt; macOS: bundled with Docker Desktop, see Applications below) | ✓    | -        | apt     |
+| [exiftool](https://exiftool.org)                                   | Metadata writer and reader tool                                                                            | -    | homebrew | apt     |
+| [eza](https://eza.rocks)                                           | Modern ls replacement with colors and icons                                                                | ✓    | homebrew | mise    |
+| [fd](https://github.com/sharkdp/fd)                                | Simple, fast alternative to 'find'                                                                         | ✓    | homebrew | mise    |
+| [ffmpeg](https://ffmpeg.org)                                       | Audio video manipulation tool                                                                              | -    | homebrew | apt     |
+| [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig) | Font configuration library, provides fc-cache (Debian)                                                     | -    | -        | apt     |
+| [fzf](https://github.com/junegunn/fzf)                             | Command-line fuzzy finder                                                                                  | ✓    | homebrew | mise    |
+| [gh](https://cli.github.com)                                       | GitHub official CLI                                                                                        | -    | homebrew | mise    |
+| [glab](https://gitlab.com/gitlab-org/cli)                          | GitLab official CLI                                                                                        | -    | homebrew | mise    |
+| [glow](https://github.com/charmbracelet/glow)                      | Render markdown in the CLI with pizzazz                                                                    | ✓    | homebrew | mise    |
+| [lazydocker](https://github.com/jesseduffield/lazydocker)          | Simple terminal UI for docker commands                                                                     | -    | homebrew | mise    |
+| [lazygit](https://github.com/jesseduffield/lazygit)                | Simple terminal UI for git commands                                                                        | -    | homebrew | mise    |
+| [man](https://www.nongnu.org/man-db)                               | Manual page viewer (Debian)                                                                                | ✓    | -        | apt     |
+| [man-db](https://www.nongnu.org/man-db)                            | Manual page database and tools (Debian)                                                                    | ✓    | -        | apt     |
+| [manpages-dev](https://packages.debian.org/en/sid/manpages-dev)    | Manual pages about using GNU/Linux for development                                                         | ✓    | -        | apt     |
+| [mise](https://mise.jdx.dev)                                       | Version manager: language runtimes on both platforms, plus CLI binaries on Debian                          | ✓    | homebrew | apt     |
+| [nerd-fonts](https://github.com/ryanoasis/nerd-fonts)              | Hack and Symbols Only fonts for neovim (copied to ~/.fonts, on macOS also ~/Library/Fonts)                 | -    | release  | release |
+| [nmap](https://nmap.org)                                           | Network port scanning utility                                                                              | -    | homebrew | apt     |
+| [nvim](https://neovim.io)                                          | Hyperextensible Vim-based text editor                                                                      | -    | homebrew | mise    |
+| [pandoc](https://pandoc.org)                                       | Universal markup converter                                                                                 | -    | homebrew | apt     |
+| [rclone](https://rclone.org)                                       | Swiss army knife of cloud storage                                                                          | ✓    | homebrew | mise    |
+| [restic](https://restic.net)                                       | Encrypted, incremental backups, used by the [backup scripts](09-backup-restore.md)                         | -    | homebrew | mise    |
+| [ripgrep](https://github.com/BurntSushi/ripgrep)                   | Recursively search directories for regex patterns                                                          | ✓    | homebrew | mise    |
+| [rta](https://github.com/this-is-tobi/rta)                         | One CLI, TUI and MCP server for everyday operations and secrets                                            | -    | mise     | mise    |
+| [sshs](https://github.com/quantumsheep/sshs)                       | Interactive SSH client                                                                                     | ✓    | homebrew | mise    |
+| [tlrc](https://github.com/tldr-pages/tlrc)                         | tldr client (official), simplified man pages                                                               | -    | homebrew | mise    |
+| [tree](https://mama.indstate.edu/users/ice/tree)                   | Display filesystem as tree                                                                                 | ✓    | homebrew | apt     |
+| [ttyd](https://github.com/tsl0922/ttyd)                            | Share terminal over the web                                                                                | -    | homebrew | mise    |
+| [vhs](https://github.com/charmbracelet/vhs)                        | CLI home video recorder (terminal recordings)                                                              | -    | homebrew | mise    |
+| [vim](https://www.vim.org)                                         | Ubiquitous text editor                                                                                     | ✓    | homebrew | apt     |
+| [watch](https://en.wikipedia.org/wiki/Watch_(command))             | Execute a program periodically                                                                             | ✓    | homebrew | apt     |
+| [yq](https://github.com/mikefarah/yq)                              | YAML processor (like jq for YAML)                                                                          | ✓    | homebrew | mise    |
 
 On Debian, mise comes from its own apt repository (`https://mise.jdx.dev/deb`), added with `signed-by` and a key that is only trusted when its fingerprint is the one mise publishes (`24853EC9F655CE80B48E6C3A8B81C9D17413A06D`); `apt upgrade` then keeps it current. When `mise.jdx.dev` cannot be used (a proxy blocks it, it is down, or it answers with something that is not a GPG key) mise is installed from GitHub Releases instead (the archive of the latest release, installed only when it has the sha256 its `SHASUMS256.txt` lists, nothing is fetched from `mise.run` or `mise.jdx.dev`), and mise is told not to ask `mise-versions.jdx.dev` for the rest of the run. A key that is served but is not the published one is never worked around: the setup stops. A mise installed with the `mise.run` script (in `~/.local/bin`) is kept as it is.
+
+The apt repositories of Docker, Teleport and Claude Code are added the same way, each with the fingerprint of its vendor's key. One that cannot be reached, or whose key is another one, is not added: the setup prints a warning and goes on without the tool.
+
+rta comes from its GitHub releases on both systems. One that is already installed, from source for instance, is left alone: `mise upgrade --bump` updates the one the setup installed.
+
+The nerd fonts are pinned to one release and checked against its sha256 (`setup/helpers/fonts.sh`).
 
 On Debian, bat-extras is installed from its release zip, pinned to one version and checked against its sha256, into `~/.local/bin` (man pages in `~/.local/share/man`), without root and without running its build script. A copy that an older version of the setup built into `/usr/local/bin` stays there unused, since `~/.local/bin` comes first in `PATH`; remove it with `sudo rm /usr/local/bin/{batdiff,batgrep,batman,batpipe,batwatch,bat-modules,prettybat}`.
 
@@ -233,16 +241,20 @@ The **AI** profile provides tools for running AI coding agents and large languag
 
 | Package                                                  | Description                                     | Lite | macOS         | Debian |
 | -------------------------------------------------------- | ----------------------------------------------- | ---- | ------------- | ------ |
-| [claude-code](https://github.com/anthropics/claude-code) | Claude Code CLI                                 | -    | homebrew cask | shell  |
-| [copilot-cli](https://github.com/github/copilot-cli)     | GitHub Copilot CLI                              | -    | homebrew cask | shell  |
+| [claude-code](https://github.com/anthropics/claude-code) | Claude Code CLI                                 | -    | homebrew cask | apt    |
+| [copilot-cli](https://github.com/github/copilot-cli)     | GitHub Copilot CLI                              | -    | homebrew cask | mise   |
 | [direnv](https://direnv.net)                             | Per-directory env loader (scoped agent secrets) | ✓    | homebrew      | mise   |
-| [rtk](https://github.com/rtk-ai/rtk)                     | CLI proxy that reduces LLM token usage          | -    | homebrew      | shell  |
+| [rtk](https://github.com/rtk-ai/rtk)                     | CLI proxy that reduces LLM token usage          | -    | homebrew      | mise   |
 
 ### Applications
 
 | Application                  | Description      | Lite | macOS         | Debian |
 | ---------------------------- | ---------------- | ---- | ------------- | ------ |
 | [Ollama](https://ollama.com) | Run LLMs locally | -    | homebrew cask | shell  |
+
+On Debian, Claude Code comes from Anthropic's signed apt repository (the `stable` channel, which the Homebrew cask follows too), so `apt upgrade` updates it. One that is already installed, with Anthropic's install script for instance, is kept as it is and updates itself.
+
+Ollama has no apt repository. The setup runs the install script of a pinned release, only when it has the sha256 written in `setup/profiles/debian/setup-ai.sh`, and that script installs the same version, a systemd service and, when there is an NVIDIA GPU, its drivers. Two things to know: the script does not check the archive it downloads (about 1.8 GB, over https), and nothing updates Ollama afterwards. To update it, run the [official install command](https://ollama.com/download/linux) again.
 
 
 ---

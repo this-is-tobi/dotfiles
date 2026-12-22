@@ -150,14 +150,14 @@ AI coding agents and helpers (AI profile):
 
 | Tool        | Purpose                                         | Source         |
 | ----------- | ----------------------------------------------- | -------------- |
-| claude-code | Claude Code CLI                                 | cask/shell     |
-| copilot-cli | GitHub Copilot CLI                              | cask/shell     |
+| claude-code | Claude Code CLI                                 | cask/apt       |
+| copilot-cli | GitHub Copilot CLI                              | cask/mise      |
 | direnv      | Per-directory env loader (scoped agent secrets) | homebrew/mise  |
-| rtk         | CLI proxy that reduces LLM token usage          | homebrew/shell |
+| rtk         | CLI proxy that reduces LLM token usage          | homebrew/mise  |
 
 On macOS, `claude-code` and `copilot-cli` are Homebrew casks (Homebrew ships them
 only as casks). Ollama is listed under Desktop Applications below; on Debian the AI
-profile installs it with its own installer script.
+profile installs it with the install script of a pinned Ollama release.
 
 ### Development Languages
 
@@ -261,9 +261,10 @@ Network tools and SSH (Base/DevOps profiles):
 
 File transfer and cloud storage (Base profile):
 
-| Tool   | Purpose           | Providers                | Source        |
-| ------ | ----------------- | ------------------------ | ------------- |
-| rclone | Cloud storage CLI | AWS S3, GCS, Azure, etc. | homebrew/mise |
+| Tool   | Purpose                        | Providers                      | Source        |
+| ------ | ------------------------------ | ------------------------------ | ------------- |
+| rclone | Cloud storage CLI              | AWS S3, GCS, Azure, etc.       | homebrew/mise |
+| restic | Encrypted, incremental backups | Disk, SFTP, S3, any rclone one | homebrew/mise |
 
 ### Monitoring & Diagnostics
 
@@ -318,10 +319,11 @@ Miscellaneous utilities:
 | coreutils                 | GNU core utilities (Debian only)                    | apt            |
 | man, man-db, manpages-dev | Manual pages and viewer (Debian only)               | apt            |
 | fontconfig                | Font configuration, provides fc-cache (Debian only) | apt            |
-| nerd-fonts                | Hack and Symbols Only fonts for neovim              | shell          |
+| nerd-fonts                | Hack and Symbols Only fonts for neovim              | release        |
 | mkcert                    | Local SSL certificates (macOS only)                 | homebrew       |
 | coder                     | Remote development                                  | homebrew/mise  |
 | oras                      | OCI registry client                                 | homebrew/mise  |
+| rta                       | One CLI, TUI and MCP server for everyday operations | mise           |
 | velero                    | Kubernetes backup                                   | homebrew/mise  |
 | vhs                       | Terminal recorder                                   | homebrew/mise  |
 | yamllint                  | YAML linting                                        | homebrew/mise  |
