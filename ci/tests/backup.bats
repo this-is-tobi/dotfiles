@@ -27,11 +27,8 @@ setup_file() {
 }
 
 teardown_file() {
-  # Only the agents of the two temporary keyrings
-  local keyring
-  for keyring in "$BATS_FILE_TMPDIR/h/.gnupg" "$BATS_FILE_TMPDIR/r/.gnupg"; do
-    [ ! -d "$keyring" ] || gpgconf --homedir "$keyring" --kill all 2>/dev/null || true
-  done
+  # Only the agent of the restored keyring
+  [ ! -d "$BATS_FILE_TMPDIR/r/.gnupg" ] || gpgconf --homedir "$BATS_FILE_TMPDIR/r/.gnupg" --kill all 2>/dev/null || true
 }
 
 setup() {
@@ -39,13 +36,19 @@ setup() {
 }
 
 make_fixture() {
-  local project="$HOME/dev/project" branch
-  mkdir -p "$HOME/.ssh" "$HOME/.config/dotfiles" "$HOME/.gnupg" "$project"
-  chmod 700 "$HOME/.ssh" "$HOME/.gnupg"
+  local project="$HOME/dev/project" keyring="$BATS_FILE_TMPDIR/k" branch
+  mkdir -p "$HOME/.ssh" "$HOME/.config/dotfiles" "$project"
+  chmod 700 "$HOME/.ssh"
   echo "PLAINTEXT-MARKER-a1b2c3" > "$HOME/.ssh/id_test"
   chmod 600 "$HOME/.ssh/id_test"
   echo "notes" > "$HOME/.ssh/notes.log"
-  gpg --batch --quiet --passphrase '' --quick-gen-key "Test <test@example.com>" default default never 2>/dev/null
+  # Not created in ~/.gnupg, the default keyring: on Linux its agent is found by user
+  # (/run/user/<uid>), whatever $HOME is. The one systemd runs for the real home would
+  # answer, and keep the private key.
+  mkdir -m 700 "$keyring"
+  gpg --homedir "$keyring" --batch --quiet --passphrase '' --quick-gen-key "Test <test@example.com>" default default never 2>/dev/null
+  gpgconf --homedir "$keyring" --kill all
+  mv "$keyring" "$HOME/.gnupg"
 
   git init --quiet -b main "$project"
   git -C "$project" config user.name test
