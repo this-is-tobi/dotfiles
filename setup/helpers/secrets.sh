@@ -27,7 +27,7 @@ fi
 # Anything besides comments and the old empty template line means the user put values in env.sh
 if [ -f "$LEGACY_ENV_FILE" ] \
   && ! grep -q "secrets.env" "$LEGACY_ENV_FILE" \
-  && grep -Ev '^[[:space:]]*(#|$)|^export CONTEXT7_API_KEY=""$' "$LEGACY_ENV_FILE" | grep -q .; then
+  && grep -qEv '^[[:space:]]*(#|$)|^export CONTEXT7_API_KEY=""$' "$LEGACY_ENV_FILE"; then
   (umask 077 && cp "$LEGACY_ENV_FILE" "$SECRETS_FILE")
   printf "\n${red}[secrets] =>${no_color} Moved your values from env.sh to %s\n" "$SECRETS_FILE"
   exit 0

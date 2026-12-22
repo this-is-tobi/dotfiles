@@ -29,6 +29,17 @@ helpers() {
   . "$REPO_ROOT/setup/helpers/$1.sh"
 }
 
+# --- setup scripts
+
+@test "an unknown setup flag exits 1, -h exits 0" {
+  for os in osx debian; do
+    run "$REPO_ROOT/setup/setup-$os.sh" -Z
+    [ "$status" -eq 1 ]
+    run "$REPO_ROOT/setup/setup-$os.sh" -h
+    [ "$status" -eq 0 ]
+  done
+}
+
 # --- remote.sh
 
 @test "what the setup downloads and runs is pinned to a commit, and can be overridden" {
@@ -121,6 +132,80 @@ make_signing_key() {
   capture apt_add_repository example https://example.com/gpg ABCD https://example.com/deb stable main
   [ "$status" -eq "$APT_REPOSITORY_UNAVAILABLE" ]
   [ ! -s "$CALLS" ]
+}
+
+# --- files.sh
+
+@test "a file that is replaced is saved first, an identical one is left alone" {
+  export DOTFILES_BACKUP_DIR="$HOME/saved"
+  helpers files
+  echo new > "$BATS_TEST_TMPDIR/src"
+  echo mine > "$HOME/.rc"
+  capture install_file "$BATS_TEST_TMPDIR/src" "$HOME/.rc"
+  [ "$status" -eq 0 ]
+  [ "$(cat "$HOME/.rc")" = new ]
+  [ "$(cat "$HOME/saved/.rc")" = mine ]
+  rm -r "$BATS_TEST_TMPDIR/home/saved"
+  capture install_file "$BATS_TEST_TMPDIR/src" "$HOME/.rc"
+  [ "$status" -eq 0 ]
+  [ ! -e "$HOME/saved" ]
+}
+
+# --- secrets.sh and gitconfig.sh
+
+@test "secrets.env and .gitconfig.local are created private or carried over, never overwritten" {
+  "$REPO_ROOT/setup/helpers/secrets.sh"
+  [ -n "$(find "$HOME/.config/dotfiles/secrets.env" -perm 600)" ]
+  echo "KEY=mine" > "$HOME/.config/dotfiles/secrets.env"
+  "$REPO_ROOT/setup/helpers/secrets.sh"
+  [ "$(cat "$HOME/.config/dotfiles/secrets.env")" = "KEY=mine" ]
+
+  git config --file "$HOME/.gitconfig" user.email me@example.com
+  "$REPO_ROOT/setup/helpers/gitconfig.sh" < /dev/null
+  [ "$(git config --file "$HOME/.gitconfig.local" user.email)" = "me@example.com" ]
+  git config --file "$HOME/.gitconfig" user.email other@example.com
+  "$REPO_ROOT/setup/helpers/gitconfig.sh" < /dev/null
+  [ "$(git config --file "$HOME/.gitconfig.local" user.email)" = "me@example.com" ]
+}
+
+@test "values of an old env.sh move to secrets.env" {
+  mkdir -p "$HOME/.config/dotfiles"
+  echo 'export VAULT_TOKEN=abc' > "$HOME/.config/dotfiles/env.sh"
+  "$REPO_ROOT/setup/helpers/secrets.sh"
+  grep -q 'VAULT_TOKEN=abc' "$HOME/.config/dotfiles/secrets.env"
+}
+
+# --- dotfiles.sh
+
+@test "a failed AI agent install still registers the MCP servers, then fails the step" {
+  stub claude
+  stub curl 22
+  PATH="$STUBS:/usr/bin:/bin" run "$REPO_ROOT/setup/helpers/dotfiles.sh"
+  echo "$output"
+  cat "$CALLS"
+  grep -q 'claude mcp add kubernetes' "$CALLS"
+  [ "$status" -eq 1 ]
+}
+
+@test "the dotfiles are installed, twice in a row without a second backup" {
+  export DOTFILES_BACKUP_DIR="$HOME/saved"
+  printf '#!/bin/sh\nwhile [ $# -gt 1 ]; do [ "$1" = -o ] && echo "exit 0" > "$2"; shift; done\n' > "$STUBS/curl"
+  chmod 755 "$STUBS/curl"
+  for _ in 1 2; do
+    PATH="$STUBS:/usr/bin:/bin" run "$REPO_ROOT/setup/helpers/dotfiles.sh" < /dev/null
+    echo "$output"
+    [ "$status" -eq 0 ]
+    [ ! -e "$HOME/saved" ]
+  done
+  cmp "$REPO_ROOT/dotfiles/.zshrc" "$HOME/.zshrc"
+  jq -e '.permissions.deny | length > 0' "$HOME/.claude/settings.json"
+}
+
+@test "the files zsh loads have no syntax error" {
+  command -v zsh > /dev/null || skip "zsh is not installed"
+  for file in "$REPO_ROOT"/dotfiles/{.zshrc,.config/dotfiles/*.sh,.oh-my-zsh/*.zsh-theme}; do
+    zsh -n "$file"
+  done
 }
 
 # --- completions.sh

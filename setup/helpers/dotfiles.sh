@@ -98,11 +98,19 @@ fi
 
 # Install AI agent instructions & skills (Copilot + Claude Code personal setup)
 # -P installs Claude Code plugins at user scope (and registers them in the settings.json merged above).
-run_remote bash "$TOOLS_RAW_BASE/shell/setup-ai-agent.sh" -t claude -g -P
-run_remote bash "$TOOLS_RAW_BASE/shell/setup-ai-agent.sh" -t copilot -g -c
+# A failure is reported at the end, it does not keep the MCP servers from being registered.
+agents_status=0
+run_remote bash "$TOOLS_RAW_BASE/shell/setup-ai-agent.sh" -t claude -g -P || agents_status=1
+run_remote bash "$TOOLS_RAW_BASE/shell/setup-ai-agent.sh" -t copilot -g -c || agents_status=1
 
 
 # Configure Claude Code MCP servers
 if [ -x "$(command -v claude)" ]; then
   run "$HELPER_PATH/claude-mcp.sh"
+fi
+
+
+if [ "$agents_status" -ne 0 ]; then
+  printf "Error: the AI agent instructions could not all be installed (see above), run this step again\n" >&2
+  exit 1
 fi

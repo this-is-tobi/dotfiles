@@ -72,9 +72,12 @@ while getopts hcdlnp:r flag; do
       profiles_select "$OPTARG" || exit 1;;
     r)
       printf "Note: -r is deprecated and ignored, temporary files are always cleaned up.\n" >&2;;
-    h | *)
+    h)
       print_help
       exit 0;;
+    *)
+      print_help >&2
+      exit 1;;
   esac
 done
 

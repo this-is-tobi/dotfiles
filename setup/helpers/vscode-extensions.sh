@@ -24,7 +24,7 @@ added=0
 present=0
 
 while IFS= read -r extension; do
-  if printf '%s\n' "$installed" | grep -qxF -- "$(printf '%s' "$extension" | tr '[:upper:]' '[:lower:]')"; then
+  if grep -qxF -- "$(printf '%s' "$extension" | tr '[:upper:]' '[:lower:]')" <<< "$installed"; then
     present=$((present + 1))
     continue
   fi
