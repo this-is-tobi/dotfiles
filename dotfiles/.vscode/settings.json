@@ -325,6 +325,7 @@
     // ── secrets: a command that names a secret file or variable asks first ─
     "/(?<![\\w.-])\\.(env([._-][\\w.-]*)?|netrc|npmrc|pypirc|git-credentials|vault-token|claude\\.json)(?![\\w.-])/": { "approve": false, "matchCommandLine": true },
     "/(?<![\\w.-])(\\.ssh|\\.aws|\\.gnupg|\\.kube|\\.docker\\/config\\.json|\\.config\\/(gh\\/hosts\\.yml|argocd)|kv\\.identity|secrets\\.env|secrets(?=\\/)|id_(rsa|dsa|ecdsa|ed25519)|[\\w.-]+\\.(pem|key|p12|pfx)|\\/proc\\/[^\\s\\/]+\\/environ)(?![\\w.-])/": { "approve": false, "matchCommandLine": true },
+    "/(?<![\\w.-])(\\.tsh|\\.mc|\\.terraform\\.d|\\.zsh_history|\\.dotfiles-backup|\\.config\\/(gcloud|glab-cli|rclone|restic|scw|sops)|backup\\.env)(?![\\w.-])/": { "approve": false, "matchCommandLine": true },
     "/\\$\\{?[A-Za-z0-9_]*(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|CREDENTIAL|PRIVATE_?KEY)/i": { "approve": false, "matchCommandLine": true },
     // ── always blocked: destructive / remote access / privilege ───────────
     "rm": false,
