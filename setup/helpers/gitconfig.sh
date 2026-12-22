@@ -30,7 +30,8 @@ KEYS=(
 )
 
 migrated=0
-if [ -f "$CURRENT_FILE" ] && ! git config --file "$CURRENT_FILE" --get-all include.path 2>/dev/null | grep -q "gitconfig.local"; then
+includes="$(git config --file "$CURRENT_FILE" --get-all include.path 2>/dev/null || true)"
+if [ -f "$CURRENT_FILE" ] && [[ "$includes" != *gitconfig.local* ]]; then
   for key in "${KEYS[@]}"; do
     if value="$(git config --file "$CURRENT_FILE" --get "$key" 2>/dev/null)"; then
       git config --file "$LOCAL_FILE" "$key" "$value"

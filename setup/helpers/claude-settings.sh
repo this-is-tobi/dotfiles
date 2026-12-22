@@ -65,4 +65,9 @@ jq -s '
       else . end
 ' "$LIVE_SETTINGS" "$REPO_SETTINGS" > "$merged"
 
+# Same settings as the current file (layout aside): leave it alone, a backup would be noise
+if [ "$(jq -S . "$LIVE_SETTINGS")" = "$(jq -S . "$merged")" ]; then
+  exit 0
+fi
+
 install_file "$merged" "$LIVE_SETTINGS"

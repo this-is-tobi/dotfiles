@@ -128,7 +128,7 @@ install_lite_setup() {
   fi
 
   docker_user="${USER:-$(id -un)}"
-  if ! id -nG "$docker_user" | grep -qw docker; then
+  if [[ " $(id -nG "$docker_user") " != *" docker "* ]]; then
     printf "\n\n${red}[base] =>${no_color} Add user to docker group\n\n"
     run sudo usermod -aG docker "$docker_user"
   fi
