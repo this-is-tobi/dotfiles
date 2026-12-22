@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  pull_request:
+    types:
+    - opened
+    - reopened
+    - synchronize
+    - ready_for_review
+    branches:
+    - main
+
+# Every job names the scopes it uses
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+    - name: Checks-out repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Install the tools of ci/mise.toml
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      with:
+        working_directory: ci
+
+    - name: Run shellcheck and actionlint
+      run: mise -C ci run lint
+
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # The scripts run with the bash of the system: 3.2 on macOS
+        os:
+        - ubuntu-26.04
+        - macos-26
+    steps:
+    - name: Checks-out repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Install the tools of ci/mise.toml
+      uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      with:
+        working_directory: ci
+
+    - name: Run the tests
+      run: mise -C ci run test
+
+  # The real setup, with the flags the images of this-is-tobi/tools build with: what
+  # breaks here would break those images at their next bump of this repository.
+  install:
+    name: Install like ${{ matrix.image }}
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - image: dev
+          flags: -p base,devops,secops,go,js -d -c
+          devops: all
+        - image: dev-lite
+          flags: -p base,devops,secops,go,js -d -c -l
+          devops: all
+        - image: debug
+          flags: -p base,devops,secops -d -c -l
+          devops: k8s
+    steps:
+    - name: Checks-out repository
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Run the setup and check what it installed
+      env:
+        FLAGS: ${{ matrix.flags }}
+        DEVOPS_CATEGORIES: ${{ matrix.devops }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        docker build --file ci/Dockerfile --secret id=github_token,env=GITHUB_TOKEN \
+          --build-arg FLAGS --build-arg DEVOPS_CATEGORIES --progress plain .
+
+  scan-workflows:
+    uses: this-is-tobi/github-workflows/.github/workflows/scan-zizmor.yml@51af252447da2f98d4fa2f15a441a9eacafaf7e0 # v0
+    permissions:
+      contents: read
+
+  scan-secrets:
+    uses: this-is-tobi/github-workflows/.github/workflows/scan-gitleaks.yml@51af252447da2f98d4fa2f15a441a9eacafaf7e0 # v0
+    permissions:
+      contents: read
+      security-events: write
+      pull-requests: write
+
+  lint-commits:
+    uses: this-is-tobi/github-workflows/.github/workflows/lint-commits.yml@51af252447da2f98d4fa2f15a441a9eacafaf7e0 # v0
+    permissions:
+      contents: read
+      pull-requests: read
+
+  # The one check the ruleset of main requires. always(): a job that is skipped
+  # satisfies a required check, so this one reports a failure instead.
+  ci-status:
+    name: CI status
+    if: ${{ always() }}
+    needs:
+    - lint
+    - test
+    - install
+    - scan-workflows
+    - scan-secrets
+    - lint-commits
+    runs-on: ubuntu-26.04
+    permissions: {}
+    steps:
+    - name: Check every job
+      env:
+        RESULTS: ${{ toJSON(needs) }}
+      run: |
+        failed="$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<< "$RESULTS")"
+        if [ -n "$failed" ]; then
+          echo "::error::Some jobs did not pass (the install jobs wait until a draft is ready for review):"
+          echo "$failed"
+          exit 1
+        fi

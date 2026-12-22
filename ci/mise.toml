@@ -1,0 +1,31 @@
+# Tools and tasks of the checks, the same on a machine and in CI:
+#   mise -C ci run lint
+#   mise -C ci run test
+# Kept in ci/ rather than at the root: mise would otherwise apply these versions
+# to a setup script started from the repository.
+#
+# mise.lock holds the checksums. After editing a version by hand, refresh it with:
+#   mise -C ci lock
+
+[settings]
+lockfile = true
+
+[tools]
+actionlint = "1.7.12"
+bats = "1.14.0"
+restic = "0.20.0"
+shellcheck = "0.12.0"
+
+[tasks.lint]
+description = "shellcheck over the bash scripts, actionlint over the workflows"
+dir = "{{config_root}}/.."
+run = [
+  # dotfiles/ is left out: its scripts are zsh, which shellcheck does not read
+  "git ls-files -z 'backup/*.sh' 'ci/*.bash' 'ci/*.bats' 'setup/*.sh' | xargs -0 shellcheck --external-sources --severity=warning",
+  "actionlint",
+]
+
+[tasks.test]
+description = "Tests of the setup helpers, and round trips of the backup"
+dir = "{{config_root}}/.."
+run = "bats ci/tests"

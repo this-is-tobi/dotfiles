@@ -22,7 +22,7 @@ Comprehensive documentation is available:
 
 - **Profile-Based Installation** - Choose from Base, AI, DevOps, SecOps, Go, JavaScript, and Extras profiles
 - **Automated Setup** - One script per platform installs your development environment from a clone of the repository
-- **Backup & Restore** - Save and restore your configurations easily
+- **Backup & Restore** - Encrypted, incremental backups of your credentials, configuration and projects
 - **Custom Utilities** - Powerful shell functions and tools integration
 - **GitHub Copilot Integration** - AI-assisted development with best practice instructions
 - **MCP Servers** - Model Context Protocol for enhanced AI capabilities
@@ -59,7 +59,7 @@ The scripts cannot be piped into bash (`curl ... | bash`): they look for `setup/
 # Lite mode (minimal tools only)
 ./setup/setup-osx.sh -l
 
-# Print the resolved settings and exit, nothing is installed
+# Dry run: print what would be done, nothing is installed
 ./setup/setup-osx.sh -n -p 'devops,secops,js'
 
 # View all options
@@ -83,6 +83,16 @@ Without `-p` only the common packages and oh-my-zsh are installed. For prerequis
 
 - [tools](https://github.com/this-is-tobi/tools) - Shell scripts and GitHub Copilot instructions
 - [cheatsheets](https://github.com/this-is-tobi/cheatsheets) - Personal cheat sheets collection
+
+## Checks
+
+Every pull request runs the checks below, then the real setup in a Debian container with the flags the `dev`, `dev-lite` and `debug` images of [tools](https://github.com/this-is-tobi/tools) build with. [mise](https://mise.jdx.dev) installs what they need, at the versions of `ci/mise.toml`:
+
+```sh
+mise trust ci
+mise -C ci run lint   # shellcheck and actionlint
+mise -C ci run test   # setup helpers, and round trips of the backup, in a throwaway home
+```
 
 ## Merging Pull Requests
 
