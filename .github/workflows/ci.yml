@@ -100,19 +100,19 @@ jobs:
           --build-arg FLAGS --build-arg DEVOPS_CATEGORIES --progress plain .
 
   scan-workflows:
-    uses: this-is-tobi/github-workflows/.github/workflows/scan-zizmor.yml@51af252447da2f98d4fa2f15a441a9eacafaf7e0 # v0
+    uses: this-is-tobi/github-workflows/.github/workflows/scan-zizmor.yml@d1b1ad92e9476318ee79a3c06b7f48fadb12dd59 # v0
     permissions:
       contents: read
 
   scan-secrets:
-    uses: this-is-tobi/github-workflows/.github/workflows/scan-gitleaks.yml@51af252447da2f98d4fa2f15a441a9eacafaf7e0 # v0
+    uses: this-is-tobi/github-workflows/.github/workflows/scan-gitleaks.yml@d1b1ad92e9476318ee79a3c06b7f48fadb12dd59 # v0
     permissions:
       contents: read
       security-events: write
       pull-requests: write
 
   lint-commits:
-    uses: this-is-tobi/github-workflows/.github/workflows/lint-commits.yml@51af252447da2f98d4fa2f15a441a9eacafaf7e0 # v0
+    uses: this-is-tobi/github-workflows/.github/workflows/lint-commits.yml@d1b1ad92e9476318ee79a3c06b7f48fadb12dd59 # v0
     permissions:
       contents: read
       pull-requests: read
