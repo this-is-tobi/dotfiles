@@ -13,11 +13,11 @@
 # Exported: setup-ai-agent.sh, from the tools repository, downloads the files it
 # installs at TOOLS_REF as well.
 # renovate: datasource=git-refs depName=this-is-tobi/tools branch=main
-export TOOLS_REF="${TOOLS_REF:-5d970d97b433008f0a58353a0dac020b5afec283}"
+export TOOLS_REF="${TOOLS_REF:-57e1b52a0711b4ca7335704f52bfdd9a17710121}"
 # renovate: datasource=git-refs depName=ohmyzsh/ohmyzsh branch=master
-export OMZ_REF="${OMZ_REF:-0893db3e715cd36b26095739aa6ea546d6cf77fc}"
+export OMZ_REF="${OMZ_REF:-632ed7fc4db05c69070e0aae261a16c0401ce89a}"
 # renovate: datasource=git-refs depName=Homebrew/install branch=main
-export HOMEBREW_INSTALL_REF="${HOMEBREW_INSTALL_REF:-6e00322e1cb8d4a9f048a35857771ab8a3f4eb00}"
+export HOMEBREW_INSTALL_REF="${HOMEBREW_INSTALL_REF:-505b0489423fa7403b36f1e9e2f491586e2a54e5}"
 
 # Base URL of the author's tools repository
 # shellcheck disable=SC2034 # used by the scripts that source this file
