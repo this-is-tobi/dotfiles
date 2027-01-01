@@ -35,8 +35,8 @@ install_claude_code() {
 # the sha256sum.txt of that release, and installs that same version. It does not
 # check the archive it downloads: https is what is trusted there.
 # renovate: datasource=github-release-attachments depName=ollama/ollama
-OLLAMA_RELEASE="v0.40.25"
-OLLAMA_INSTALL_SHA256="17659c2456c9e65a3b11056b76da51774911cb822f47bf44f7f3ecc0c40528a8"
+OLLAMA_RELEASE="v0.40.26"
+OLLAMA_INSTALL_SHA256="7ff5d54b5291233de8b689500e1b4507b489abf5878f349211bbe2e0210f4ca7"
 
 # Each step is checked: set -e does not apply to a function called from an `if`
 install_ollama() (
