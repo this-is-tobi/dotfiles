@@ -103,6 +103,13 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "An npm override is moved in package.json and not in the lock file alone: npm refuses to install another version of a package that is overridden (EOVERRIDE), which is how Renovate refreshes a lock file, so the update never got its pull request.",
+      "matchDepTypes": [
+        "overrides"
+      ],
+      "rangeStrategy": "bump"
+    },
+    {
       "description": "No wait for the shared workflows of the same owner: their pin carries a '# v0' comment, and the workflow scan fails as soon as v0 is another commit.",
       "matchDepNames": [
         "this-is-tobi/github-workflows"
